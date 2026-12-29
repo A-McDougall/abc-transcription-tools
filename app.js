@@ -61474,8 +61474,7 @@ function showWhatsNewScreen() {
   modal_msg += 'background:#fff; border:1px solid #e7e7e7; box-shadow:0 2px 10px rgba(0,0,0,0.06); font-size:12pt;">';
 
   // Box arranger
-  modal_msg += '<p style="font-size:12pt; margin-bottom:6px;">Added the <strong>Irish Button Box</strong> and <strong>Melodeon</strong> virtual instruments to <strong>Open Tune in Another Tool</strong></p>';
-  modal_msg += '<p style="font-size:12pt;">Added the <strong>ABC Irish Button Box Bass/Chord Arranger</strong> as an external tool destination for both single tune transfer from the <strong>Player</strong> or <strong>Tune Trainer</strong> or entire tunebook transfer from <strong>Open Tunes in Another Tool</strong>.</p>';
+  modal_msg += '<p style="font-size:12pt; margin-bottom:6px;">Added the <strong>Irish Button Box</strong> and <strong>Melodeon</strong> virtual instruments to <strong>Open Tune in Another Tool</strong>.</p>';
 
   modal_msg += '</div>';
 
@@ -61484,7 +61483,7 @@ function showWhatsNewScreen() {
   modal_msg += 'background:#fff; border:1px solid #e7e7e7; box-shadow:0 2px 10px rgba(0,0,0,0.06); font-size:12pt;">';
 
   // Concertina tools
-  modal_msg += '<p style="font-size:12pt; margin-bottom:6px;">Added all six <strong>Virtual Concertinas</strong> and the <strong>ABC Concertina Harmony Arranger</strong> to <strong>Open Tune in Another Tool</strong></p>';
+  modal_msg += '<p style="font-size:12pt; margin-bottom:6px;">Added all six <strong>Virtual Concertinas</strong> and the <strong>ABC Concertina Harmony Arranger</strong> to <strong>Open Tune in Another Tool</strong>.</p>';
   modal_msg += '<p style="font-size:12pt;">Added the <strong>Anglo Concertina</strong>, <strong>English Concertina</strong>, <strong>Hayden Concertina</strong>, <strong>Crane Concertina</strong>, <strong>MacCann Concertina</strong>, <strong>Tritone Concertina</strong>, and <strong>ABC Concertina Harmony Arranger</strong> as external tool destinations for both single tune transfer from the <strong>Player</strong> or <strong>Tune Trainer</strong> or entire tunebook transfer from <strong>Open Tunes in Another Tool</strong>.</p>';
 
   modal_msg += '</div>';
