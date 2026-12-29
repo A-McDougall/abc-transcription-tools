@@ -31,7 +31,7 @@
  **/
 
 // Version number for the settings dialog
-var gVersionNumber = "3410_122426_0830";
+var gVersionNumber = "3411_122826_1700";
 
 var gMIDIInitStillWaiting = false;
 
@@ -31762,13 +31762,13 @@ async function processShareLink() {
       // Show update message?
       if (gLocalStorageAvailable){
 
-        var updatePresented = localStorage.sawUpdate_21Dec2026;
+        var updatePresented = localStorage.sawUpdate_28Dec2026;
 
         if (updatePresented != "true") {
 
           showWhatsNewScreen();
 
-          localStorage.sawUpdate_21Dec2026 = true;
+          localStorage.sawUpdate_28Dec2026 = true;
 
         }
 
@@ -61466,7 +61466,7 @@ function showWhatsNewScreen() {
   modal_msg += 'background:linear-gradient(135deg, #0b1f3a 0%, #145ca8 52%, #2f9df5 100%);';
   modal_msg += 'box-shadow:0 6px 16px rgba(0,0,0,0.14); color:#fff;">';
   modal_msg += '<div style="font-size:20pt; line-height:24pt; font-weight:bold;">What&apos;s New</div>';
-  modal_msg += '<div style="font-size:12pt; opacity:0.92; margin-top:3px;">Version ' + gVersionNumber + ' released 24 December 2026</div>';
+  modal_msg += '<div style="font-size:12pt; opacity:0.92; margin-top:3px;">Version ' + gVersionNumber + ' released 28 December 2026</div>';
   modal_msg += '</div>';
 
   // Feature card
@@ -61474,7 +61474,7 @@ function showWhatsNewScreen() {
   modal_msg += 'background:#fff; border:1px solid #e7e7e7; box-shadow:0 2px 10px rgba(0,0,0,0.06); font-size:12pt;">';
 
   // Box arranger
-  modal_msg += '<p style="font-size:12pt; margin-bottom:6px;">Added the <strong>ABC Irish Button Box Bass/Chord Arranger</strong> to <strong>Open Tune in Another Tool</strong></p>';
+  modal_msg += '<p style="font-size:12pt; margin-bottom:6px;">Added the <strong>Irish Button Box</strong> and <strong>Melodeon</strong> virtual instruments to <strong>Open Tune in Another Tool</strong></p>';
   modal_msg += '<p style="font-size:12pt;">Added the <strong>ABC Irish Button Box Bass/Chord Arranger</strong> as an external tool destination for both single tune transfer from the <strong>Player</strong> or <strong>Tune Trainer</strong> or entire tunebook transfer from <strong>Open Tunes in Another Tool</strong>.</p>';
 
   modal_msg += '</div>';
@@ -68307,13 +68307,13 @@ async function DoStartup() {
   // Show update message?
   if (gLocalStorageAvailable && (!isFromShare)){
 
-    var updatePresented = localStorage.sawUpdate_21Dec2026;
+    var updatePresented = localStorage.sawUpdate_28Dec2026;
 
     if (updatePresented != "true") {
 
       showWhatsNewScreen();
 
-      localStorage.sawUpdate_21Dec2026 = true;
+      localStorage.sawUpdate_28Dec2026 = true;
 
     }
 
@@ -72825,10 +72825,14 @@ function OpenVirtualConcertina(dest, name, abc, single, arranger = false) {
   timers.push(setTimeout(() => finish('The transfer was not confirmed. If the tunes are missing, save the ABC file and import it into ' + (arranger ? 'the arranger.' : 'the instrument.')), 15000));
 }
 
-function launchVirtualConcertina(path, name, abc, single) {
+function launchVirtualInstrument(path, name, abc, single) {
   if (!single && !gAllowWebExport) return;
   sendGoogleAnalytics("action", "OpenIn" + name.replace(/ /g, ""));
-  OpenVirtualConcertina('https://michaeleskin.com/tools/concertina/' + path, name, single ? AggregateABCFileHeaderForShare(abc) : abc, single);
+  OpenVirtualConcertina('https://michaeleskin.com/tools/' + path, name, single ? AggregateABCFileHeaderForShare(abc) : abc, single);
+}
+
+function launchVirtualConcertina(path, name, abc, single) {
+  launchVirtualInstrument('concertina/' + path, name, abc, single);
 }
 
 function OpenInABCConcertinaHarmonyArranger(abc, single) {
@@ -72904,6 +72908,8 @@ function openInExternalTool(theABC, isFromPlayer){
         toolCard('external_virtual_crane', 'img/tool-crane-concertina-1.jpg', 'Open the ABC in the virtual Crane Duet Concertina', 'Crane Duet Concertina', 'Crane Duet Concertina') +
         toolCard('external_virtual_maccann', 'img/tool-maccann-concertina-1.jpg', 'Open the ABC in the virtual MacCann Duet Concertina', 'MacCann Duet Concertina', 'MacCann Duet Concertina') +
         toolCard('external_virtual_tritone', 'img/tool-tritone-concertina-1.jpg', 'Open the ABC in the virtual Tritone Concertina', 'Tritone Concertina', 'Tritone Concertina') +
+        toolCard('external_virtual_irish_button_box', 'img/tool-irish-button-box-1.jpg', 'Open the ABC in the virtual Irish Button Box', 'Irish Button Box', 'Irish Button Box') +
+        toolCard('external_virtual_melodeon', 'img/tool-melodeon-1.jpg', 'Open the ABC in the virtual Melodeon', 'Melodeon', 'Melodeon') +
         toolCard('external_concertina_harmony_arranger', 'img/tool-abc-concertina-harmony-arranger-1.jpg', 'Open the ABC in the ABC Concertina Harmony Arranger', 'ABC Concertina Harmony Arranger', 'ABC Concertina Harmony Arranger') +
         toolCard('external_irish_box_bass_chord_arranger', 'img/tool-abc-irish-box-bass-chord-arranger-1.jpg', 'Open the ABC in the ABC Irish Button Box Bass/Chord Arranger', 'ABC Irish Button Box Bass/Chord Arranger', 'ABC Irish Button Box Bass/Chord Arranger') +
       '</div>' +
@@ -73026,6 +73032,10 @@ function openInExternalTool(theABC, isFromPlayer){
   if (elem) elem.onclick = function(){ launchVirtualConcertina('maccann-concertina.html', 'MacCann Duet Concertina', theABC, isFromPlayer); };
   elem = document.getElementById("external_virtual_tritone");
   if (elem) elem.onclick = function(){ launchVirtualConcertina('tritone-concertina.html', 'Tritone Concertina', theABC, isFromPlayer); };
+  elem = document.getElementById("external_virtual_irish_button_box");
+  if (elem) elem.onclick = function(){ launchVirtualInstrument('box/irish-button-box.html', 'Irish Button Box', theABC, isFromPlayer); };
+  elem = document.getElementById("external_virtual_melodeon");
+  if (elem) elem.onclick = function(){ launchVirtualInstrument('melodeon/melodeon.html', 'Melodeon', theABC, isFromPlayer); };
   elem = document.getElementById("external_concertina_harmony_arranger");
   if (elem) elem.onclick = function(){ OpenInABCConcertinaHarmonyArranger(theABC, isFromPlayer); };
   elem = document.getElementById("external_irish_box_bass_chord_arranger");
