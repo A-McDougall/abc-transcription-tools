@@ -31816,20 +31816,8 @@ async function processShareLink() {
         });
       }
 
-      // Show update message?
-      if (gLocalStorageAvailable){
-
-        var updatePresented = localStorage.sawUpdate_28Dec2026;
-
-        if (updatePresented != "true") {
-
-          showWhatsNewScreen();
-
-          localStorage.sawUpdate_28Dec2026 = true;
-
-        }
-
-      }
+      // Don't show the What's New screen over a shared tune, it will be shown
+      // the next time the tool is opened normally
 
     });
 
@@ -41628,6 +41616,31 @@ var gPlayABCTuneIndex = 0;
 var gPlayABCTuneCount = 0;
 var gPlayABCGotMaximizedPlay = false;
 
+//
+// The player notation height assumes one row of controls. If they have wrapped or
+// there is a tune selector, shrink the notation so that the dialog fits the window.
+//
+function FitPlayerToWindow() {
+
+  // The dialog scrolls with the page on mobile
+  if (isMobileBrowser()) {
+    return;
+  }
+
+  var theHolder = document.getElementById("playerholder");
+  var theDialog = theHolder ? theHolder.closest(".modal_flat_main") : null;
+
+  if (!theDialog) {
+    return;
+  }
+
+  var theOverflow = theDialog.getBoundingClientRect().bottom + 10 - window.innerHeight;
+
+  if (theOverflow > 0) {
+    theHolder.style.height = Math.max(150, theHolder.offsetHeight - theOverflow) + "px";
+  }
+}
+
 function PlayABCDialog(theABC, callback, val, metronome_state) {
 
   // Keep track of dialogs
@@ -42046,6 +42059,9 @@ function PlayABCDialog(theABC, callback, val, metronome_state) {
     }
 
     setTune(false);
+
+    // Make sure the controls below the notation are on screen
+    FitPlayerToWindow();
 
     // Cache autoscroll values early
     gPlayerHolder = document.getElementById("playerholder");
@@ -68299,7 +68315,7 @@ async function DoStartup() {
   }
 
   // Put up reminder about syntax highlighting
-  if ((!isFromShare) && isPureDesktopBrowser() && (!gEnableSyntaxMessageDelivered)){
+  if ((!isFromShare) && (!gIsFirstRun) && isPureDesktopBrowser() && (!gEnableSyntaxMessageDelivered)){
 
     SyntaxHighlightInfoDialog();
 
@@ -68367,7 +68383,10 @@ async function DoStartup() {
 
     if (updatePresented != "true") {
 
-      showWhatsNewScreen();
+      // First time users already have the welcome screen
+      if (!gIsFirstRun) {
+        showWhatsNewScreen();
+      }
 
       localStorage.sawUpdate_28Dec2026 = true;
 
