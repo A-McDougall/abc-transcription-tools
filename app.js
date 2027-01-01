@@ -5088,6 +5088,20 @@ var gPDFTabselected = "noten";
 var pdf;
 
 //
+// Escape text for safe use inside HTML markup.
+// Tune titles, meters, and filenames come from share links and opened files,
+// so they must never be added to innerHTML or dialog markup unescaped.
+//
+function EscapeHTMLText(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+//
 // Get the tune index titles
 //
 function GetTunebookIndexTitles() {
@@ -12258,7 +12272,7 @@ function ExportTextIncipitsPDF(title, bDoFullTunes, bDoCCETransform, bDoQRCodes)
 
   function doPDFStepTwo() {
 
-    document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + title + "</font>";
+    document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + EscapeHTMLText(title) + "</font>";
 
     document.getElementById("statustunecount").innerHTML = "";
 
@@ -12556,7 +12570,7 @@ function ExportTextIncipitsPDF(title, bDoFullTunes, bDoCCETransform, bDoQRCodes)
 
           setTimeout(function() {
 
-            document.getElementById("statuspdfname").innerHTML = "Saving <font color=\"blue\">" + title + "</font>";
+            document.getElementById("statuspdfname").innerHTML = "Saving <font color=\"blue\">" + EscapeHTMLText(title) + "</font>";
 
             // Save the status up for a bit before saving
             setTimeout(async function() {
@@ -12805,7 +12819,7 @@ function ExportNotationPDF(title) {
 
     if (gRawMode || forceFilter || (gAllowFilterAnnotations && (!gStripAnnotations)) || (gAllowFilterText && (!gStripTextAnnotations)) || (gAllowShowTabNames && (gShowTabNames))) {
 
-      document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + title + "</font>";
+      document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + EscapeHTMLText(title) + "</font>";
 
       document.getElementById("statustunecount").innerHTML = "Processing Incipits for PDF generation";
 
@@ -12860,7 +12874,7 @@ function ExportNotationPDF(title) {
   } else
   if (gRawMode) {
 
-    document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + title + "</font>";
+    document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + EscapeHTMLText(title) + "</font>";
 
     document.getElementById("statustunecount").innerHTML = "Processing ABC for PDF generation";
 
@@ -12967,7 +12981,7 @@ function ExportNotationPDF(title) {
 
     running_height = PAGETOPOFFSET;
 
-    document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + title + "</font>";
+    document.getElementById("statuspdfname").innerHTML = "Generating <font color=\"blue\">" + EscapeHTMLText(title) + "</font>";
 
     document.getElementById("statustunecount").innerHTML = "Processing notation for PDF generation";
 
@@ -13400,7 +13414,7 @@ function ExportNotationPDF(title) {
 
                 if (title) {
 
-                  document.getElementById("statuspdfname").innerHTML = "Saving <font color=\"blue\">" + title + "</font>";
+                  document.getElementById("statuspdfname").innerHTML = "Saving <font color=\"blue\">" + EscapeHTMLText(title) + "</font>";
 
                 }
 
@@ -13803,7 +13817,7 @@ async function createSplitPDFs(thePDF, pageMap, totalPages, TOCDelta, thePostSav
 
       //debugger;
       document.getElementById("statustunecount").innerHTML = "Saving tune <font color=\"red\">" + (gSplitPDFIndex + 1) + "</font> of <font color=\"red\">" + gNSplitPDF + "</font>"
-      document.getElementById("pagestatustext").innerHTML = "<font color=\"blue\">" + fname + "</font>"
+      document.getElementById("pagestatustext").innerHTML = "<font color=\"blue\">" + EscapeHTMLText(fname) + "</font>"
 
       const blob = new Blob([pdfBytes], {
         type: 'application/pdf'
@@ -17355,7 +17369,7 @@ function RenderTheNotes(tune, instrument, renderAll, tuneNumber) {
 
     modal_msg += '<p style="font-size:12pt;line-height:18pt;margin-top:36px;text-align:center;">During rendering, the following tune caused the tool to crash:</p>';
 
-    modal_msg += '<p style="font-size:12pt;line-height:18pt;margin-top:20px;text-align:center;"><strong>' + gLastRenderedTuneName + '</strong></p>';
+    modal_msg += '<p style="font-size:12pt;line-height:18pt;margin-top:20px;text-align:center;"><strong>' + EscapeHTMLText(gLastRenderedTuneName) + '</strong></p>';
 
     modal_msg += '<p style="font-size:12pt;line-height:18pt;margin-top:20px;text-align:center;">Try isolating this one tune to determine the issue.</p>';
 
@@ -17395,7 +17409,7 @@ function RenderTheNotes(tune, instrument, renderAll, tuneNumber) {
           }
           elem.innerHTML = allMessages;
         } else {
-          elem.innerHTML = '<p class="diagnostics_message">"'+gLastRenderedTuneName+'" - No issues found</p>';
+          elem.innerHTML = '<p class="diagnostics_message">"'+EscapeHTMLText(gLastRenderedTuneName)+'" - No issues found</p>';
         }
       }
 
@@ -22039,7 +22053,7 @@ function ChangeTuneOrderMobile() {
 
   for (i = 0; i < nTitles; ++i) {
 
-    theSortableDiv += '<div class="draggable_tune_mobile" data_tune_index="' + i + '" onclick="ChangeTuneOrderMobileSelect(this)">' + theTitles[i] + '</div>';
+    theSortableDiv += '<div class="draggable_tune_mobile" data_tune_index="' + i + '" onclick="ChangeTuneOrderMobileSelect(this)">' + EscapeHTMLText(theTitles[i]) + '</div>';
   }
 
   theSortableDiv += '</div>';
@@ -22203,7 +22217,7 @@ function ChangeTuneOrder() {
 
   for (i = 0; i < nTitles; ++i) {
 
-    theSortableDiv += '<div class="draggable_tune" draggable="true" data_tune_index="' + i + '">' + theTitles[i] + '</div>';
+    theSortableDiv += '<div class="draggable_tune" draggable="true" data_tune_index="' + i + '">' + EscapeHTMLText(theTitles[i]) + '</div>';
   }
 
   theSortableDiv += '</div>';
@@ -22464,7 +22478,7 @@ function CullTunes() {
 
   for (i = 0; i < nTitles; ++i) {
 
-    theCullableDiv += '<div class="cullable_tune" onclick="CullToggleSelection(this)">' + theTitles[i] + '</div>';
+    theCullableDiv += '<div class="cullable_tune" onclick="CullToggleSelection(this)">' + EscapeHTMLText(theTitles[i]) + '</div>';
   }
 
   theCullableDiv += '</div>';
@@ -23116,7 +23130,7 @@ function BuildTuneSetAppend() {
 
   if (nTunesInSet) {
 
-    var thePrompt = "Are you sure you want to create a set:<br/><br/>" + tuneSetName + "<br/><br/>";
+    var thePrompt = "Are you sure you want to create a set:<br/><br/>" + EscapeHTMLText(tuneSetName) + "<br/><br/>";
 
     if (nTunesInSet == 1) {
 
@@ -23281,7 +23295,7 @@ function BuildTuneSet() {
     '<div id="tuneset-tune-list" style="overflow:auto;height:' + theHeight + 'px;margin-top:12px;margin-bottom:18px;">';
 
   for (i = 0; i < nTitles; ++i) {
-    theTuneSetDiv += '<div class="tuneset_tune" onclick="BuildTuneSetToggleSelection(this)">' + theTitles[i] + '</div>';
+    theTuneSetDiv += '<div class="tuneset_tune" onclick="BuildTuneSetToggleSelection(this)">' + EscapeHTMLText(theTitles[i]) + '</div>';
   }
 
   theTuneSetDiv += '</div>';
@@ -25173,7 +25187,7 @@ function getTextAreaContentHeight(textarea, offset) {
   const textAfter = textarea.value.slice(offset + 1);
 
   // Wrap offset character in a span to get its position
-  div.innerHTML = textBefore + `<span id="caret-marker">${textAtOffset}</span>` + textAfter;
+  div.innerHTML = EscapeHTMLText(textBefore) + `<span id="caret-marker">${EscapeHTMLText(textAtOffset)}</span>` + EscapeHTMLText(textAfter);
 
   document.body.appendChild(div);
 
@@ -25882,7 +25896,7 @@ function GenerateQRCode(e) {
     if (!isShiftOverride) {
 
       // Get all the titles of the tunes in the text area
-      theTitles = GetAllTuneTitles();
+      theTitles = EscapeHTMLText(GetAllTuneTitles());
 
       // Get the current instrument setting
       var theTab = GetRadioValue("notenodertab");
@@ -30079,7 +30093,7 @@ function inject_one_metronome(tuneABC, showWarnings) {
 
     if (showWarnings) {
 
-      var thePrompt = "No metronome pattern available for meter: " + theMeter;
+      var thePrompt = "No metronome pattern available for meter: " + EscapeHTMLText(theMeter);
 
       // Center the string in the prompt
       thePrompt = makeCenteredPromptString(thePrompt);
@@ -35696,7 +35710,7 @@ function DoInjectCustomTab() {
   }, {
     html: '<p style="margin-top:36px;margin-bottom:36px;font-size:12pt;line-height:18pt;font-family:helvetica">This will inject custom tablature offset by the octave and semitone values selected below into all of the tunes in the ABC text area:</p>'
   }, {
-    html: '<p style="margin-top:24px;margin-bottom:42px;font-size:12pt;line-height:18pt;font-family:helvetica">Currently loaded custom tab:&nbsp;&nbsp;<span id="currentCustomTab">' + gCustomTab.name + '</span></p>'
+    html: '<p style="margin-top:24px;margin-bottom:42px;font-size:12pt;line-height:18pt;font-family:helvetica">Currently loaded custom tab:&nbsp;&nbsp;<span id="currentCustomTab">' + EscapeHTMLText(gCustomTab.name) + '</span></p>'
   }, {
     name: "Octave shift:",
     id: "configure_custom_tab_octave",
@@ -37628,7 +37642,7 @@ function DoBatchImageExport(imageFormat, website_callback) {
 
           var title = getTuneTitle(thisTune);
 
-          gTheBatchImageExportStatusText.innerHTML = "<p>Exporting " + imageFormat + " for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+          gTheBatchImageExportStatusText.innerHTML = "<p>Exporting " + imageFormat + " for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
           ExportImageDialog(thisTune, callback, currentTune, false);
 
@@ -37758,7 +37772,7 @@ function DoBatchImageExport(imageFormat, website_callback) {
 
   var title = getTuneTitle(thisTune);
 
-  gTheBatchImageExportStatusText.innerHTML = "<p>Exporting " + imageFormat + " for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+  gTheBatchImageExportStatusText.innerHTML = "<p>Exporting " + imageFormat + " for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
   // Kick off the conversion cascade
   ExportImageDialog(thisTune, callback, currentTune, false);
@@ -38079,7 +38093,7 @@ function BatchMusicXMLRoundTripWorker() {
 
           var title = getTuneTitle(thisTune);
 
-          gTheBatchImageExportStatusText.innerHTML = "<p>Reformatting tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+          gTheBatchImageExportStatusText.innerHTML = "<p>Reformatting tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
           ExportMusicXMLForReformat(thisTune, title, callback);
 
@@ -38190,7 +38204,7 @@ function BatchMusicXMLRoundTripWorker() {
 
   var title = getTuneTitle(thisTune);
 
-  gTheBatchImageExportStatusText.innerHTML = "<p>Reformatting tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+  gTheBatchImageExportStatusText.innerHTML = "<p>Reformatting tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
   showTheSpinner();
 
@@ -38261,7 +38275,7 @@ function BatchABCExport() {
 
           var title = getTuneTitle(thisTune);
 
-          gTheBatchImageExportStatusText.innerHTML = "<p>Exporting ABC for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+          gTheBatchImageExportStatusText.innerHTML = "<p>Exporting ABC for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
           var fname = GetTuneAudioDownloadName(thisTune, ".abc");
 
@@ -38356,7 +38370,7 @@ function BatchABCExport() {
 
   var title = getTuneTitle(thisTune);
 
-  gTheBatchImageExportStatusText.innerHTML = "<p>Exporting ABC for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+  gTheBatchImageExportStatusText.innerHTML = "<p>Exporting ABC for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
   var fname = GetTuneAudioDownloadName(thisTune, ".abc");
 
@@ -38409,7 +38423,7 @@ function BatchMusicXMLExport() {
 
           var title = getTuneTitle(thisTune);
 
-          gTheBatchImageExportStatusText.innerHTML = "<p>Exporting MusicXML for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+          gTheBatchImageExportStatusText.innerHTML = "<p>Exporting MusicXML for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
           var fname = GetTuneAudioDownloadName(thisTune, ".xml");
 
@@ -38506,7 +38520,7 @@ function BatchMusicXMLExport() {
 
   var title = getTuneTitle(thisTune);
 
-  gTheBatchImageExportStatusText.innerHTML = "<p>Exporting MusicXML for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+  gTheBatchImageExportStatusText.innerHTML = "<p>Exporting MusicXML for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
   var fname = GetTuneAudioDownloadName(thisTune, ".xml");
 
@@ -39466,7 +39480,7 @@ function DoBatchMP3Export(repeatCount, doClickTrack, doInjectSilence, doIncludeR
 
           var title = getTuneTitle(thisTune);
 
-          gTheBatchMP3ExportStatusText.innerHTML = "<p>Exporting .MP3 for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+          gTheBatchMP3ExportStatusText.innerHTML = "<p>Exporting .MP3 for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
           PlayABCDialog(thisTune, callback, currentTune, false);
 
@@ -39581,7 +39595,7 @@ function DoBatchMP3Export(repeatCount, doClickTrack, doInjectSilence, doIncludeR
 
   var title = getTuneTitle(thisTune);
 
-  gTheBatchMP3ExportStatusText.innerHTML = "<p>Exporting .MP3 for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + title + "</p>";
+  gTheBatchMP3ExportStatusText.innerHTML = "<p>Exporting .MP3 for tune " + (currentTune + 1) + " of " + totalTunesToExport + "<br/><br/>" + EscapeHTMLText(title) + "</p>";
 
   // Kick off the conversion cascade
   PlayABCDialog(thisTune, callback, currentTune, false);
@@ -41830,7 +41844,7 @@ function PlayABCDialog(theABC, callback, val, metronome_state) {
       // debugger;
 
       for (var i = 0; i < nTitles; ++i) {
-        modal_msg += '<option value="' + i + '">' + theTuneTitles[i] + '</option>';
+        modal_msg += '<option value="' + i + '">' + EscapeHTMLText(theTuneTitles[i]) + '</option>';
       }
 
       modal_msg += '</select></p>';
@@ -59487,7 +59501,7 @@ function DoFileRead(file, callback) {
                   } else {
 
                     // Center the string in the prompt
-                    var thePrompt = file.name + " is not a valid MusicXML file.";
+                    var thePrompt = EscapeHTMLText(file.name) + " is not a valid MusicXML file.";
                     thePrompt = makeCenteredPromptString(thePrompt);
 
                     DayPilot.Modal.alert(thePrompt, {
@@ -59515,7 +59529,7 @@ function DoFileRead(file, callback) {
 
             }, function() {
 
-              var thePrompt = file.name + " is not a valid MusicXML file.";
+              var thePrompt = EscapeHTMLText(file.name) + " is not a valid MusicXML file.";
 
               thePrompt = makeCenteredPromptString(thePrompt);
 
@@ -59540,7 +59554,7 @@ function DoFileRead(file, callback) {
 
         }, function() {
 
-          var thePrompt = file.name + " is not a valid MusicXML file.";
+          var thePrompt = EscapeHTMLText(file.name) + " is not a valid MusicXML file.";
 
           thePrompt = makeCenteredPromptString(thePrompt);
 
@@ -59635,7 +59649,7 @@ function DoFileRead(file, callback) {
 
           if (midiData.byteLength > 40960) {
 
-            var thePrompt = file.name + " file size is " + midiData.byteLength + " bytes.<br/><br/>MIDI file import is limited to a maximum file size of 40960 bytes.";
+            var thePrompt = EscapeHTMLText(file.name) + " file size is " + midiData.byteLength + " bytes.<br/><br/>MIDI file import is limited to a maximum file size of 40960 bytes.";
 
             thePrompt = makeCenteredPromptString(thePrompt);
 
@@ -59666,7 +59680,7 @@ function DoFileRead(file, callback) {
 
         reader.onerror = function() {
 
-          var thePrompt = "There was an issue converting the MIDI file:<br/><br/>" + file.name;
+          var thePrompt = "There was an issue converting the MIDI file:<br/><br/>" + EscapeHTMLText(file.name);
 
           thePrompt = makeCenteredPromptString(thePrompt);
 
@@ -59746,7 +59760,7 @@ function DoFileRead(file, callback) {
             })
             .catch(error => {
 
-              var thePrompt = "There was an issue converting the MIDI file:<br/><br/>" + file.name;
+              var thePrompt = "There was an issue converting the MIDI file:<br/><br/>" + EscapeHTMLText(file.name);
 
               thePrompt = makeCenteredPromptString(thePrompt);
 
@@ -63068,7 +63082,7 @@ function InjectMIDIGChordTemplates() {
 
     if (theTestPattern == "") {
 
-      var thePrompt = "%%MIDI gchord not available for meter: " + theMeter;
+      var thePrompt = "%%MIDI gchord not available for meter: " + EscapeHTMLText(theMeter);
 
       // Center the string in the prompt
       thePrompt = makeCenteredPromptString(thePrompt);
@@ -63362,7 +63376,7 @@ function JumpToSearch() {
 
     if (searchAll || (gJumpTitles[i].toLowerCase().indexOf(searchVal) != -1)) {
 
-      theJumpDivContents += '<div class="jumpto_tune" onclick="JumpToToggleSelection(this,' + i + ')" ondblclick="JumpToDoubleClick(this,' + i + ')">' + gJumpTitles[i] + '</div>';
+      theJumpDivContents += '<div class="jumpto_tune" onclick="JumpToToggleSelection(this,' + i + ')" ondblclick="JumpToDoubleClick(this,' + i + ')">' + EscapeHTMLText(gJumpTitles[i]) + '</div>';
     }
   }
 
@@ -63518,7 +63532,7 @@ function JumpToTune() {
 
   for (i = 0; i < nTitles; ++i) {
 
-    theJumpDiv += '<div id="jumpto_tune_'+i+'" class="jumpto_tune" onclick="JumpToToggleSelection(this,' + i + ')" ondblclick="JumpToDoubleClick(this,' + i + ')">' + theTitles[i] + '</div>';
+    theJumpDiv += '<div id="jumpto_tune_'+i+'" class="jumpto_tune" onclick="JumpToToggleSelection(this,' + i + ')" ondblclick="JumpToDoubleClick(this,' + i + ')">' + EscapeHTMLText(theTitles[i]) + '</div>';
   }
 
   theJumpDiv += '</div>';
@@ -69787,10 +69801,10 @@ function PhraseBuilder(theTrainerTune,callback){
 
         var theTitle = getTuneTitle(theSelectedABC)
 
-        var thePrompt = "Phrase-by-phrase version of " + '"' + theTitle + '"' +" created!";
+        var thePrompt = "Phrase-by-phrase version of " + '"' + EscapeHTMLText(theTitle) + '"' +" created!";
 
         if (gotProblemTags){
-            thePrompt = '"' + theTitle + '"' + " contains a V: tag or tags after the header and cannot have phrases expanded.";
+            thePrompt = '"' + EscapeHTMLText(theTitle) + '"' + " contains a V: tag or tags after the header and cannot have phrases expanded.";
             doPhrasesRender = false;
         }
 
