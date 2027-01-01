@@ -305,10 +305,21 @@ var gTuneDBInitInProgress = false;
 // for existing users. Users with no tunedb2 record, old records without
 // metadata, or mismatched metadata will automatically fetch and replace tunedb2.
 //
-const TUNE_DB1_URL = "https://michaeleskin.com/abctools/abctunes_gavin_heneghan_10nov2023.json";
+// Use the copy next to the app, so that other deployments don't depend on
+// michaeleskin.com. Pages opened from a file can't fetch local files.
+function getTuneDatabaseURL(fileName) {
+
+	if (window.location.protocol == "file:") {
+		return "https://michaeleskin.com/abctools/" + fileName;
+	}
+
+	return new URL(fileName, document.baseURI).href;
+}
+
+const TUNE_DB1_URL = getTuneDatabaseURL("abctunes_gavin_heneghan_10nov2023.json");
 const TUNE_DB1_DATA_VERSION = "2023-11-10-gavin-heneghan";
 
-const TUNE_DB2_URL = "https://michaeleskin.com/abctools/abctunes_thesession_28may2026.json";
+const TUNE_DB2_URL = getTuneDatabaseURL("abctunes_thesession_28may2026.json");
 const TUNE_DB2_DATA_VERSION = "2026-05-28-thesession-flat-json-v1";
 
 function addCacheBusterToURL(url, dataVersion) {
