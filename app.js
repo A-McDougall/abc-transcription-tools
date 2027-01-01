@@ -67778,7 +67778,7 @@ async function DoStartup() {
   //
   if (isPureDesktopBrowser()) {
 
-    $.event.props.push("dataTransfer"); // make jQuery copy the dataTransfer attribute
+    $.event.addProp("dataTransfer"); // make jQuery copy the dataTransfer attribute
 
     if (gEnableSyntax){
       wireAbcDragDrop();
