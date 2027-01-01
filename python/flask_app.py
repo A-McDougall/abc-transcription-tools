@@ -8,20 +8,37 @@ import subprocess, tempfile, os
 
 app = Flask(__name__)
 
+# Limits for this public, unauthenticated service. Conversion cost grows much
+# faster than input size, so both the input and the run time are bounded.
+MAX_ABC_BYTES = 256 * 1024
+MAX_MIDI_BYTES = 40960  # Same limit that the ABC Transcription Tools apply
+ABC2XML_TIMEOUT_SECONDS = 30
+
+# Flask returns 413 for larger requests, allowing for multipart overhead
+app.config['MAX_CONTENT_LENGTH'] = MAX_ABC_BYTES
+
 # This was recommended in a forum post, made no difference
 CORS(app, resources={r"/*": {"origins": "*"}})
 
 @app.route("/abc2xml", methods=["POST"])
 @cross_origin()
 def abc2xml():
-    theABC = request.data.decode("utf-8")
+    try:
+        theABC = request.get_data().decode("utf-8")
+    except UnicodeDecodeError:
+        return text_response("ABC must be UTF-8 text", 400)
+
     abcFile = write_to_temp_text_file(theABC)
 
     try:
         result = run_command(
             ["python", "mysite/abc2xml.py", abcFile]
         )
-        return result, 200
+        return text_response(result, 200)
+    except subprocess.TimeoutExpired:
+        return text_response("ABC to MusicXML conversion timed out", 503)
+    except ConversionError:
+        return text_response("Error occurred during ABC to MusicXML", 400)
     finally:
         cleanup_temp_file(abcFile)
 
@@ -36,7 +53,10 @@ def midi2xml():
     array_buffer = request.files['array_buffer']
 
     # Read binary data from the ArrayBuffer
-    binary_data = array_buffer.read()
+    binary_data = array_buffer.read(MAX_MIDI_BYTES + 1)
+
+    if len(binary_data) > MAX_MIDI_BYTES:
+        return text_response("MIDI file is too large", 413)
 
     musicXMLFile = create_temp_file()
 
@@ -61,17 +81,26 @@ def midi2xml():
 
     return response
 
+class ConversionError(Exception):
+    pass
+
+def text_response(text, status):
+    # Never serve converted user input as HTML
+    response = Response(text, status=status, mimetype='text/plain')
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
 def run_command(command):
-    try:
-        # Run the command and capture its output
-        result = subprocess.run(command, shell=False, capture_output=True, text=True)
-        # Check if the command was successful
-        if result.returncode == 0:
-            return result.stdout
-        else:
-            return f"Error executing command: {result.stderr}"
-    except Exception as e:
-        return f"An error occurred: {e}"
+    # Raises subprocess.TimeoutExpired if the conversion takes too long
+    result = subprocess.run(command, shell=False, capture_output=True, text=True,
+                            timeout=ABC2XML_TIMEOUT_SECONDS)
+
+    if result.returncode != 0:
+        # Log the details, but don't return server paths to the caller
+        app.logger.error("abc2xml failed: %s", result.stderr)
+        raise ConversionError()
+
+    return result.stdout
 
 def create_temp_file():
     # Create a temporary file in 'w+' mode (write mode)
