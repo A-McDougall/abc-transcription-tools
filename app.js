@@ -5155,6 +5155,49 @@ var gTPTOPOFFSET = 435;
 var TPSTOFFSET = 24;
 
 //
+// Scale PDF text and link coordinates by PDFSCALEFACTOR, measured from the bottom
+// left corner of the page, while images stay in points.
+//
+// The PDF layout code relies on this. jsPDF 1.x did it when internal.scaleFactor
+// was changed after creation, but later versions only partly use the new value, so
+// convert the coordinates to points here instead.
+//
+function SetPDFTextScale(thePDF) {
+
+  // Still used by jsPDF for measurements such as getTextWidth()
+  thePDF.internal.scaleFactor = PDFSCALEFACTOR;
+
+  if (thePDF.hasScaledText) {
+    return;
+  }
+
+  thePDF.hasScaledText = true;
+
+  var originalText = thePDF.text;
+  var originalLink = thePDF.link;
+
+  function scaleY(y) {
+    var pageHeight = thePDF.internal.pageSize.getHeight();
+    return pageHeight - ((pageHeight - y) * PDFSCALEFACTOR);
+  }
+
+  thePDF.text = function(text, x, y, options, transform) {
+
+    thePDF.internal.scaleFactor = 1;
+
+    try {
+      return originalText.call(thePDF, text, x * PDFSCALEFACTOR, scaleY(y), options, transform);
+    } finally {
+      thePDF.internal.scaleFactor = PDFSCALEFACTOR;
+    }
+  };
+
+  thePDF.link = function(x, y, width, height, options) {
+    return originalLink.call(thePDF, x * PDFSCALEFACTOR, scaleY(y), width * PDFSCALEFACTOR, height * PDFSCALEFACTOR, options);
+  };
+}
+
+//
 // Generate and append a tune index to the current PDF
 //
 function AppendTuneTitlePage(thePDF, paperStyle, theTitle, theSubtitle) {
@@ -5193,7 +5236,7 @@ function AppendTuneTitlePage(thePDF, paperStyle, theTitle, theSubtitle) {
   //
   let extraTitleHeight = 0; // additional height from <br> lines (beyond first)
   if (theTitle !== "") {
-    thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+    thePDF.setFont(gPDFFont, gPDFFontStyle);
     thePDF.setFontSize(TPTITLESIZE);
 
     const titleLines = theTitle.split(/<br\s*\/?>/gi);
@@ -5225,7 +5268,7 @@ function AppendTuneTitlePage(thePDF, paperStyle, theTitle, theSubtitle) {
   // Process subtitle
   //
   if (theSubtitle !== "") {
-    thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+    thePDF.setFont(gPDFFont, gPDFFontStyle);
     thePDF.setFontSize(TPSTTITLESIZE);
 
     const subtitleLines = theSubtitle.split(/<br\s*\/?>/gi);
@@ -5277,7 +5320,7 @@ function fitIncipitsTitle(thePDF, title, key, widthToFit) {
     thisTitle += " (" + key + ")";
   }
 
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(TEXTINCIPITFONTSIZE);
 
   var width = thePDF.getTextWidth(thisTitle);
@@ -5673,7 +5716,7 @@ function GenerateTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hideFi
     theTextIncipit = theIncipits[i].incipit;
 
     // Set the font size
-    thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+    thePDF.setFont(gPDFFont, gPDFFontStyle);
     thePDF.setFontSize(TEXTINCIPITFONTSIZE);
 
     var textWidth = thePDF.getTextWidth(thisTitle);
@@ -5690,7 +5733,7 @@ function GenerateTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hideFi
         thePDF.addPage(paperStyle, gPDFOrientation);
 
         // Set the font size
-        thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+        thePDF.setFont(gPDFFont, gPDFFontStyle);
         thePDF.setFontSize(TEXTINCIPITFONTSIZE);
 
         // Start back at the top
@@ -5698,7 +5741,7 @@ function GenerateTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hideFi
 
       }
 
-      thePDF.setFont(gPDFFont, "bold", "normal");
+      thePDF.setFont(gPDFFont, "bold");
       thePDF.setFontSize(TEXTINCIPITFONTSIZE);
 
       // Re-measure the section header with the bold font
@@ -5714,7 +5757,7 @@ function GenerateTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hideFi
         align: "left"
       });
 
-      thePDF.setFont("Courier", "normal", "normal");
+      thePDF.setFont("Courier", "normal");
       thePDF.setFontSize(TEXTINCIPITFONTSIZE);
 
       thePDF.text(theTextIncipit, thePaperWidth - gTEXTINCIPITRIGHTMARGIN, curTop, {
@@ -5785,7 +5828,7 @@ function GenerateTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hideFi
         thePDF.addPage(paperStyle, gPDFOrientation);
 
         // Set the font size
-        thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+        thePDF.setFont(gPDFFont, gPDFFontStyle);
         thePDF.setFontSize(TEXTINCIPITFONTSIZE);
 
         // Start back at the top
@@ -5985,7 +6028,7 @@ function GenerateFullTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hi
   var i, thisTitle;
 
   // Set the font size
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(FULLTEXTINCIPITFONTSIZE);
 
   var theIncipits = BuildFullTextIncipitData(bDoCCETransform);
@@ -6040,7 +6083,7 @@ function GenerateFullTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hi
       thePDF.addPage(paperStyle, gPDFOrientation);
 
       // Set the font size
-      thePDF.setFont("Courier", "normal", "normal");
+      thePDF.setFont("Courier", "normal");
       thePDF.setFontSize(FULLTEXTINCIPITFONTSIZE);
 
       // Start back at the top
@@ -6049,7 +6092,7 @@ function GenerateFullTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hi
 
     tunePageMap.push(theCurrentPageNumber);
 
-    thePDF.setFont(gPDFFont, "bold", "normal");
+    thePDF.setFont(gPDFFont, "bold");
 
     thePDF.setFontSize(FULLTEXTINCIPITFONTSIZE * 1.1);
 
@@ -6107,7 +6150,7 @@ function GenerateFullTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hi
 
       var theTextIncipit = theTextIncipits[j];
 
-      thePDF.setFont("Courier", "normal", "normal");
+      thePDF.setFont("Courier", "normal");
 
       thePDF.setFontSize(FULLTEXTINCIPITFONTSIZE);
 
@@ -6135,7 +6178,7 @@ function GenerateFullTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hi
           thePDF.addPage(paperStyle, gPDFOrientation);
 
           // Set the font size
-          thePDF.setFont("Courier", "normal", "normal");
+          thePDF.setFont("Courier", "normal");
           thePDF.setFontSize(FULLTEXTINCIPITFONTSIZE);
 
           // Start back at the top
@@ -6163,7 +6206,7 @@ function GenerateFullTextIncipits(thePDF, addPageNumbers, pageNumberLocation, hi
         thePDF.addPage(paperStyle, gPDFOrientation);
 
         // Set the font size
-        thePDF.setFont("Courier", "normal", "normal");
+        thePDF.setFont("Courier", "normal");
         thePDF.setFontSize(FULLTEXTINCIPITFONTSIZE);
 
         // Start back at the top
@@ -6470,7 +6513,7 @@ function AppendTunebookIndex(thePDF, pageNumberLocation, hideFirstPageNumber, pa
   }
 
   // Set the font size
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(INDEXTITLESIZE);
 
   if (theTitle != "") {
@@ -6496,7 +6539,7 @@ function AppendTunebookIndex(thePDF, pageNumberLocation, hideFirstPageNumber, pa
   var thePageNumber;
 
   // Set the font size
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(INDEXFONTSIZE);
 
   // Make a copy of the page map
@@ -6707,7 +6750,7 @@ function AppendTunebookIndex(thePDF, pageNumberLocation, hideFirstPageNumber, pa
         }
 
         // Set the font size
-        thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+        thePDF.setFont(gPDFFont, gPDFFontStyle);
         thePDF.setFontSize(INDEXFONTSIZE);
 
         // Start back at the top
@@ -7328,7 +7371,7 @@ function PostProcessTuneHyperlinks(pdf, theLinks, paperStyle, startPage) {
   var pageWidth = pdf.internal.pageSize.getWidth();
   var pageHeight = pdf.internal.pageSize.getHeight();
 
-  pdf.setFont("Verdana", "", "normal");
+  pdf.setFont("Verdana", "");
   pdf.setFontSize(18.0);
 
   var nLinks = theLinks.length;
@@ -7401,7 +7444,7 @@ function PostProcessTOCAndIndexLinks(pdf, startPage, endPage, addTOCLinks, theTO
     pdf.setPage(i);
 
     // Set the font
-    pdf.setFont("Verdana", "", "normal");
+    pdf.setFont("Verdana", "");
     pdf.setFontSize(18.0);
 
     var pageWidth = pdf.internal.pageSize.getWidth();
@@ -7460,7 +7503,7 @@ function AddPageTextHeader(thePDF, paperStyle, theHeaderText) {
   // Calc offset for A4 paper (set by PDF export dialog)
   var voff = gPAGENUMBERTOP;
 
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(HEADERFOOTERFONTSIZE);
 
   // Add the TOC header
@@ -7502,7 +7545,7 @@ function AppendTuneTOC(thePDF, pageNumberLocation, hideFirstPageNumber, paperSty
   }
 
   // Set the font size
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(TOCTITLESIZE);
 
   if (theTitle != "") {
@@ -7528,7 +7571,7 @@ function AppendTuneTOC(thePDF, pageNumberLocation, hideFirstPageNumber, paperSty
   var thePageNumber;
 
   // Set the font size
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(TOCFONTSIZE);
 
   // Make a copy of the page map
@@ -7726,7 +7769,7 @@ function AppendTuneTOC(thePDF, pageNumberLocation, hideFirstPageNumber, paperSty
         }
 
         // Set the font size
-        thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+        thePDF.setFont(gPDFFont, gPDFFontStyle);
         thePDF.setFontSize(TOCFONTSIZE);
 
         // Start back at the top
@@ -8089,7 +8132,7 @@ function AppendPDFTuneQRCode(thePDF, paperStyle, theABC, theTitle, callback) {
       });
 
       // Set the font size
-      thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+      thePDF.setFont(gPDFFont, gPDFFontStyle);
       thePDF.setFontSize(QRCODECAPTIONPDFFONTSIZE);
 
       var captionOffset;
@@ -8293,7 +8336,7 @@ function AppendQRCode(thePDF, paperStyle, callback) {
       });
 
       // Set the font size
-      thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+      thePDF.setFont(gPDFFont, gPDFFontStyle);
       thePDF.setFontSize(QRCODECAPTIONPDFFONTSIZE);
 
       var captionOffset;
@@ -11059,7 +11102,7 @@ function AddPageHeaderFooter(thePDF, doAddPageNumber, pageNumber, pageNumberLoca
   // Set by the PDF export dialog
   var voff = gPAGENUMBERTOP;
 
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(HEADERFOOTERFONTSIZE);
 
   var hasHeader = false;
@@ -11134,7 +11177,7 @@ function AddPageHeaderFooter(thePDF, doAddPageNumber, pageNumber, pageNumberLoca
     }
   }
 
-  thePDF.setFont(gPDFFont, gPDFFontStyle, "normal");
+  thePDF.setFont(gPDFFont, gPDFFontStyle);
   thePDF.setFontSize(HEADERFOOTERFONTSIZE);
 
   // Add page number
@@ -11366,7 +11409,7 @@ function injectHiddenSearchText(hiddenY, isIncipits, incipitsColumn, inciptsColu
   //console.log("Injecting hidden titles");
 
   //console.log("injectHiddenSearchText hiddenY scaled: "+(hiddenY+gPAGENUMBERTOP));
-  pdf.setFont(gPDFFont, gPDFFontStyle, "normal");
+  pdf.setFont(gPDFFont, gPDFFontStyle);
   pdf.setFontSize(HIDDENPDFTEXTSIZE);
   pdf.setTextColor("#FFFFFF");
 
@@ -11536,7 +11579,7 @@ function RenderPDFBlock(theBlock, blockIndex, doSinglePage, pageBreakList, addPa
       }
 
       // Creates a sharper image
-      pdf.internal.scaleFactor = PDFSCALEFACTOR;
+      SetPDFTextScale(pdf);
 
       var imgData = canvas.toDataURL("image/jpeg", PDFJPGQUALITY);
 
@@ -12285,7 +12328,7 @@ function ExportTextIncipitsPDF(title, bDoFullTunes, bDoCCETransform, bDoQRCodes)
     pdf.setDisplayMode("fullpage", "single", "UseNone");
 
     // Creates a sharper image
-    pdf.internal.scaleFactor = PDFSCALEFACTOR;
+    SetPDFTextScale(pdf);
 
     // Get the position for future page numbers and footers
     calcPageNumberVerticalOffset(pdf);
