@@ -504,6 +504,17 @@ function GetWebsiteTuneName(tuneABC){
 }
 
 //
+// Serialize data for use inside an inline <script> block.
+// Escaping "<" stops a tune title containing </script> from closing the block.
+// The result is still valid JSON, so importing exported websites is unaffected.
+//
+function JSONForInlineScript(theData){
+
+    return JSON.stringify(theData).replace(/</g,"\\u003c");
+
+}
+
+//
 // Export all the tunes Share URL in a JSON file
 //
 function BatchJSONExportForWebGenerator(theABC,allowDeflate){
@@ -568,7 +579,7 @@ function BatchJSONExportForWebGenerator(theABC,allowDeflate){
 
     }
 
-    var theJSONString = "const tunes="+JSON.stringify(theJSON)+";";
+    var theJSONString = "const tunes="+JSONForInlineScript(theJSON)+";";
 
     return theJSONString;
 
@@ -641,7 +652,7 @@ function BatchJSONExportForWebGalleryGenerator(theABC){
 
     }
 
-    var theJSONString = "const tunes="+JSON.stringify(theJSON)+";";
+    var theJSONString = "const tunes="+JSONForInlineScript(theJSON)+";";
 
     return theJSONString;
 
