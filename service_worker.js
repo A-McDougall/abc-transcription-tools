@@ -29,7 +29,7 @@ const contentToCache = [
     'app-min.css',
     'codemirror-min.css',
     'app-min.js',
-    'jquery-1.11.1.min.js',
+    'jquery-3.7.1.min.js',
 	'jszip.min.js',
 	'xml2abc-min.js',
 	'abcjs-chord-intervals.js',
